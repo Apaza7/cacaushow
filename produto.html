@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Produto | Cacau Show</title>
+  <meta name="theme-color" content="#5B2C0E">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- DRAWER -->
+<div class="drawerOverlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawerHead">
+    <div class="drawerBrand">
+      <div class="drawerLogo">
+        <img src="cacaushow.png" alt="Logo">
+      </div>
+      <div class="drawerText">
+        <div class="drawerName">Cacau Show</div>
+        <div class="drawerSub">Delivery de Pascoa</div>
+      </div>
+    </div>
+    <button class="drawerClose" type="button" onclick="closeDrawer()" aria-label="Fechar menu">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <nav class="drawerNav">
+    <a href="index.html" class="drawerLink"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
+    <a href="carrinho.html" class="drawerLink"><i class="fa-solid fa-bag-shopping"></i><span>Sacola</span></a>
+    <a href="#" class="drawerLink"><i class="fa-solid fa-headset"></i><span>Suporte</span></a>
+    <div class="drawerSep"></div>
+    <a href="index.html" class="drawerLink"><i class="fa-solid fa-arrow-left"></i><span>Voltar</span></a>
+  </nav>
+  <div class="drawerFooter">
+    <small>&copy; <span id="drawerYear"></span> &bull; Cacau Show</small>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="topbarMain" id="topbar" style="top:0;opacity:1;position:sticky">
+  <div class="app" style="padding:0 12px;background:transparent">
+    <div class="topRow">
+      <button class="iconbtn" type="button" aria-label="Menu" onclick="openDrawer()">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="titlebar">
+        <i class="fa-solid fa-egg"></i> Detalhes do Produto
+      </div>
+      <a href="index.html" class="iconbtn is-primary" aria-label="Voltar">
+        <i class="fa-solid fa-arrow-left"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- HERO IMAGE -->
+<div class="produto-hero">
+  <img id="prodImg" src="" alt="Produto">
+</div>
+
+<div class="app" style="padding-bottom:160px">
+  <!-- SHEET -->
+  <div class="sheet">
+    <h1 class="title" id="prodTitle"></h1>
+    <p class="desc" id="prodDesc"></p>
+
+    <!-- PRICE -->
+    <div class="price-row" id="priceRow">
+      <span class="price-main" id="priceMain"></span>
+      <span class="price-old" id="priceOld"></span>
+      <span class="price-discount" id="priceDiscount"></span>
+    </div>
+
+    <!-- BRAND / WEIGHT INFO -->
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <span class="brand-tag" id="brandTag"></span>
+      <span class="pill"><i class="fa-solid fa-weight-scale"></i> <span id="weightTag"></span></span>
+    </div>
+
+    <!-- DELIVERY INFO -->
+    <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+      <span class="pill green"><i class="fa-solid fa-motorcycle"></i> 30-50 min</span>
+      <span class="pill green"><i class="fa-solid fa-truck"></i> Entrega Gratis</span>
+      <span class="pill"><i class="fa-solid fa-star" style="color:#f59e0b"></i> 4,9</span>
+    </div>
+
+    <!-- OBSERVACOES -->
+    <div class="block">
+      <div class="blockTop">
+        <div class="blockTitle"><i class="fa-solid fa-comment" style="color:var(--brand);margin-right:6px"></i>OBSERVACOES</div>
+        <div class="blockHint">opcional</div>
+      </div>
+      <textarea id="obs" placeholder="Ex: Presente, embrulho especial, mensagem..."></textarea>
+    </div>
+  </div>
+
+  <!-- RELATED PRODUCTS -->
+  <div style="margin-top:18px">
+    <div class="sectionTitle" style="padding:0">
+      <h2 style="font-size:14px;font-weight:700"><i class="fa-solid fa-heart" style="color:var(--accent);margin-right:4px;font-size:13px"></i> VOCE TAMBEM VAI GOSTAR</h2>
+    </div>
+    <div class="hscroll" id="relatedScroll" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- BAR FIXA -->
+<div class="bar">
+  <div class="barInner">
+    <div class="barRow">
+      <div class="total">R$ <span id="total">0</span></div>
+      <div class="qty">
+        <button class="qbtn" id="minus">&#8722;</button>
+        <div class="qnum" id="qnum">1</div>
+        <button class="qbtn" id="btnPlus">+</button>
+      </div>
+    </div>
+    <button class="addBtn" id="addBtn">
+      <i class="fa-solid fa-cart-shopping"></i>
+      ADICIONAR
+    </button>
+  </div>
+</div>
+
+<!-- CONFIRM SHEET -->
+<div class="confirmOverlay" id="confirmOverlay" onclick="closeConfirm()"></div>
+<div class="confirmSheet" id="confirmSheet" role="dialog" aria-modal="true" aria-hidden="true">
+  <div class="confirmHandle"></div>
+  <div class="confirmBody">
+    <div class="confirmIcon"><i class="fa-solid fa-circle-check"></i></div>
+    <div>
+      <div class="confirmTitle">Adicionado na sacola</div>
+      <div class="confirmSub">Voce quer ir para a sacola ou continuar escolhendo?</div>
+    </div>
+  </div>
+  <div class="confirmActions">
+    <a href="carrinho.html" class="confirmBtn primary">
+      <i class="fa-solid fa-bag-shopping"></i>
+      Ir para a sacola
+    </a>
+    <a href="index.html" class="confirmBtn ghost">
+      <i class="fa-solid fa-egg"></i>
+      Escolher mais ovos
+    </a>
+  </div>
+</div>
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script>
+function openDrawer() {
+  document.getElementById('drawer').classList.add('is-open');
+  document.getElementById('drawerOverlay').classList.add('is-open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('is-open');
+  document.getElementById('drawerOverlay').classList.remove('is-open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) { if (e.key === 'Escape') { closeDrawer(); closeConfirm(); } });
+var dy = document.getElementById('drawerYear');
+if (dy) dy.textContent = new Date().getFullYear();
+
+function closeConfirm() {
+  document.getElementById('confirmOverlay').classList.remove('is-open');
+  document.getElementById('confirmSheet').classList.remove('is-open');
+}
+
+var params = new URLSearchParams(window.location.search);
+var productId = parseInt(params.get('id'));
+var product = getProductById(productId);
+
+if (!product) {
+  window.location.href = 'index.html';
+} else {
+  document.title = product.name + ' | Cacau Show';
+  document.getElementById('prodImg').src = product.img;
+  document.getElementById('prodImg').alt = product.name;
+  document.getElementById('prodTitle').textContent = product.name;
+  document.getElementById('prodDesc').textContent = product.desc;
+  document.getElementById('brandTag').textContent = product.brand;
+  document.getElementById('weightTag').textContent = product.weight;
+
+  var disc = getDiscountPercent(product.price, product.oldPrice);
+  document.getElementById('priceMain').textContent = 'R$ ' + brl(product.price);
+  document.getElementById('priceOld').textContent = 'R$ ' + brl(product.oldPrice);
+  if (disc > 0) {
+    document.getElementById('priceDiscount').textContent = '-' + disc + '% OFF';
+  } else {
+    document.getElementById('priceDiscount').style.display = 'none';
+  }
+
+  var qty = 1;
+  var totalEl = document.getElementById('total');
+  var qnumEl = document.getElementById('qnum');
+
+  function updateTotal() {
+    totalEl.textContent = brl(product.price * qty);
+  }
+
+  document.getElementById('minus').addEventListener('click', function() {
+    qty = Math.max(1, qty - 1);
+    qnumEl.textContent = qty;
+    updateTotal();
+  });
+
+  document.getElementById('btnPlus').addEventListener('click', function() {
+    qty++;
+    qnumEl.textContent = qty;
+    updateTotal();
+  });
+
+  document.getElementById('addBtn').addEventListener('click', function() {
+    var obs = (document.getElementById('obs').value || '').trim();
+    addToCart(product.id, qty, obs);
+    document.getElementById('confirmOverlay').classList.add('is-open');
+    document.getElementById('confirmSheet').classList.add('is-open');
+  });
+
+  updateTotal();
+
+  // Related products
+  var related = PRODUCTS.filter(function(p) { return p.id !== product.id && p.category === product.category; });
+  if (related.length < 4) {
+    var others = PRODUCTS.filter(function(p) { return p.id !== product.id && p.category !== product.category; });
+    related = related.concat(others).slice(0, 6);
+  }
+  var relatedScroll = document.getElementById('relatedScroll');
+  var relHtml = '';
+  for (var r = 0; r < related.length; r++) {
+    var rp = related[r];
+    relHtml += '<div class="hcard" onclick="window.location.href=\'produto.html?id=' + rp.id + '\'">' +
+      '<div class="hinner">' +
+        '<div class="hthumb"><img src="' + rp.img + '" alt="' + rp.name + '" loading="lazy"></div>' +
+        '<div class="hinfo">' +
+          '<div class="htitle">' + rp.name + '</div>' +
+          '<div class="hprice"><span>R$ ' + brl(rp.price) + '</span></div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+  relatedScroll.innerHTML = relHtml;
+}
+
+updateCartBadges();
+</script>
+</body>
+</html>

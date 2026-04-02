@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Checkout | Cacau Show</title>
+  <meta name="description" content="Checkout seguro com PIX e cartão para finalizar seu pedido.">
+  <meta name="theme-color" content="#5B2C0E">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & VARIABLES ===== */
+    *{
+      margin:0;padding:0;box-sizing:border-box;
+      --brand:#5B2C0E;
+      --brand2:#3D1C06;
+      --accent:#C4841D;
+      --accent2:#A06B16;
+      --gold:#D4A843;
+      --bg:#FDF8F0;
+      --text:#2C1810;
+      --muted:#7C6B5D;
+      --card:#fff;
+      --line:rgba(92,44,14,.10);
+      --shadow:0 18px 50px rgba(92,44,14,.08);
+      --safe:env(safe-area-inset-bottom,0px);
+    }
+    html{scroll-behavior:smooth}
+    body{
+      font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.5;
+      padding:0!important;
+    }
+    a{text-decoration:none;color:inherit}
+    button{cursor:pointer;font-family:inherit;border:0;background:transparent}
+    img{max-width:100%;display:block}
+    input,textarea,select{font-family:inherit}
+
+    /* ===== APP CONTAINER ===== */
+    .app{
+      max-width:560px;
+      margin:0 auto;
+      background:var(--bg);
+      padding:0 14px;
+    }
+
+    /* ===== DRAWER ===== */
+    .drawerOverlay{
+      position:fixed;inset:0;background:rgba(0,0,0,.35);
+      backdrop-filter:blur(6px);opacity:0;pointer-events:none;
+      transition:opacity .18s ease;z-index:999;
+    }
+    .drawer{
+      position:fixed;top:0;left:0;
+      height:100dvh;width:min(86vw,330px);
+      background:#fff;
+      border-right:1px solid rgba(92,44,14,.10);
+      box-shadow:30px 0 80px rgba(0,0,0,.20);
+      transform:translateX(-105%);
+      transition:transform .22s ease;
+      z-index:99000;display:flex;flex-direction:column;
+      padding-bottom:env(safe-area-inset-bottom,0px);
+      opacity:0;
+    }
+    .drawer.is-open{transform:translateX(0);opacity:1}
+    .drawerOverlay.is-open{opacity:1;pointer-events:auto}
+    .drawerHead{
+      padding:14px 14px 10px;display:flex;
+      align-items:center;justify-content:space-between;gap:10px;
+      border-bottom:1px solid rgba(92,44,14,.08);
+      background:linear-gradient(135deg,#5B2C0E 0%,#7A3D14 100%);
+    }
+    .drawerBrand{display:flex;align-items:center;gap:10px;cursor:pointer;min-width:0}
+    .drawerLogo{
+      width:42px;height:42px;border-radius:999px;overflow:hidden;
+      border:2px solid rgba(255,255,255,.3);box-shadow:0 10px 24px rgba(0,0,0,.20);
+      background:#fff;flex:0 0 auto;
+    }
+    .drawerLogo img{width:100%;height:100%;object-fit:cover}
+    .drawerText{min-width:0}
+    .drawerName{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;color:#fff}
+    .drawerSub{font-size:11px;color:rgba(255,255,255,.7);margin-top:2px}
+    .drawerClose{
+      width:42px;height:42px;border-radius:14px;
+      border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;
+      display:grid;place-items:center;font-size:16px;
+    }
+    .drawerNav{padding:10px 8px;overflow:auto;flex:1}
+    .drawerLink{
+      position:relative;display:flex;align-items:center;gap:12px;
+      padding:12px;margin:6px;border-radius:14px;
+      text-decoration:none;color:var(--text);font-size:13px;
+      border:1px solid rgba(92,44,14,.06);background:rgba(92,44,14,.02);
+      transition:background .12s;
+    }
+    .drawerLink:hover{background:rgba(92,44,14,.06)}
+    .drawerLink i{color:var(--brand);width:18px;text-align:center}
+    .drawerLink:active{transform:translateY(1px)}
+    .drawerSep{height:1px;margin:10px 14px;background:rgba(92,44,14,.10)}
+    .drawerFooter{
+      padding:12px 14px;border-top:1px solid rgba(92,44,14,.08);
+      color:#9aa1aa;font-size:11.5px;
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbarMain{
+      width:100%;position:fixed;top:-100px;z-index:60;
+      padding:10px 12px 12px;
+      background:linear-gradient(180deg,rgba(253,248,240,1) 0%,rgba(253,248,240,.92) 70%,rgba(253,248,240,0) 100%);
+      backdrop-filter:blur(10px);transition:.3s;opacity:0;
+    }
+    .topbarMain.is-visible{top:0;opacity:1}
+    .topRow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .iconbtn{
+      width:44px;height:44px;border-radius:16px;
+      border:1px solid rgba(92,44,14,.10);background:#fff;color:var(--text);
+      display:grid;place-items:center;
+      box-shadow:0 10px 18px rgba(92,44,14,.05);
+      transition:transform .12s ease;cursor:pointer;font-size:16px;
+      text-decoration:none;
+    }
+    .iconbtn:active{transform:translateY(1px)}
+    .iconbtn.is-primary{
+      background:var(--brand);border-color:transparent;color:#fff;
+      box-shadow:0 18px 34px rgba(91,44,14,.22);
+    }
+    .iconbtn.is-primary:hover{background:var(--brand2)}
+    .titlebar{
+      flex:1;min-width:0;height:44px;border-radius:18px;
+      border:1px solid rgba(92,44,14,.10);background:#fff;
+      display:flex;align-items:center;justify-content:center;
+      letter-spacing:.2px;padding:0 12px;font-size:13px;font-weight:600;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+    .titlebar i{color:var(--brand);margin-right:8px}
+
+    /* ===== FOOTER NAV ===== */
+    .footer-nav{
+      position:fixed;bottom:0;left:0;right:0;z-index:50;
+      background:#fff;border-top:1px solid rgba(92,44,14,.10);
+      display:flex;justify-content:space-around;
+      padding:6px 0 calc(6px + var(--safe));
+    }
+    .nav-item{
+      display:flex;flex-direction:column;align-items:center;gap:2px;
+      padding:6px 12px;text-decoration:none;color:var(--muted);
+      font-size:10.5px;position:relative;
+    }
+    .nav-item i{font-size:20px}
+    .nav-item.active{color:var(--brand)}
+    .nav-item span{font-weight:600}
+    .cart-badge{
+      position:absolute;top:0;right:4px;
+      background:var(--accent);color:#fff;
+      width:18px;height:18px;border-radius:999px;
+      font-size:10px;font-weight:700;
+      display:grid;place-items:center;
+    }
+
+    /* ===== CART PAGE / CHECKOUT ===== */
+    .cart-summary-row{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:8px 0;font-size:14px;
+    }
+    .cart-summary-row.total{
+      border-top:1px solid var(--line);padding-top:12px;margin-top:4px;
+      font-size:18px;font-weight:700;
+    }
+    .cart-summary-row.total .val{color:var(--brand)}
+    .btn-checkout{
+      width:100%;height:56px;border-radius:14px;border:0;
+      background:var(--brand);color:#fff;font-size:15px;font-weight:700;
+      letter-spacing:.25px;display:flex;align-items:center;
+      justify-content:center;gap:10px;margin-top:14px;
+      box-shadow:0 12px 30px rgba(91,44,14,.25);
+    }
+    .btn-checkout:active{background:var(--brand2)}
+    .btn-checkout:disabled{opacity:.7;cursor:not-allowed}
+    .btn-back{
+      width:100%;height:48px;border-radius:14px;margin-top:10px;
+      border:1px solid rgba(92,44,14,.10);background:#fff;
+      color:var(--text);font-size:14px;font-weight:600;
+      display:flex;align-items:center;justify-content:center;gap:8px;
+    }
+
+    /* ===== CHECKOUT ===== */
+    .checkout-section{
+      background:var(--card);border-radius:16px;padding:16px;
+      box-shadow:var(--shadow);margin-bottom:14px;
+    }
+    .checkout-section h3{
+      font-size:15px;font-weight:700;margin:0 0 12px;
+      display:flex;align-items:center;gap:8px;
+    }
+    .checkout-section h3 i{color:var(--brand);font-size:16px}
+    .form-group{margin-bottom:12px}
+    .form-group label{display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--text)}
+    .form-input{
+      width:100%;height:48px;border-radius:14px;
+      border:1px solid rgba(92,44,14,.12);padding:0 14px;
+      font-size:14px;outline:none;background:#fff;
+      transition:border-color .15s;
+    }
+    .form-input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(91,44,14,.08)}
+    .form-row{display:flex;gap:10px}
+    .form-row .form-group{flex:1}
+    .pay-tabs{display:flex;gap:8px;margin-bottom:16px}
+    .pay-tab{
+      flex:1;height:52px;border-radius:14px;
+      border:2px solid rgba(92,44,14,.10);background:#fff;
+      display:flex;align-items:center;justify-content:center;
+      gap:8px;font-size:13.5px;font-weight:600;color:var(--text);
+      transition:border-color .15s,background .15s;
+    }
+    .pay-tab.active{border-color:var(--brand);background:rgba(91,44,14,.05);color:var(--brand)}
+    .pay-tab i{font-size:18px}
+    .pix-box{text-align:center;padding:10px 0}
+    .pix-qr{
+      width:200px;height:200px;margin:12px auto;
+      border-radius:16px;border:2px solid rgba(92,44,14,.08);
+      background:#fff;display:grid;place-items:center;overflow:hidden;
+    }
+    .pix-copy{
+      width:100%;height:48px;border-radius:14px;border:0;
+      background:var(--brand);color:#fff;font-size:14px;
+      font-weight:600;padding:0 24px;display:inline-flex;
+      align-items:center;justify-content:center;gap:8px;
+      margin-top:10px;
+    }
+    .success-box{text-align:center;padding:40px 20px}
+    .success-box i.fa-circle-check{font-size:60px;color:#16a34a;margin-bottom:16px}
+    .success-box h2{font-size:20px;font-weight:700;margin-bottom:8px}
+    .success-box p{color:var(--muted);font-size:14px;margin-bottom:20px;line-height:1.5}
+
+    /* ===== UTILITY ===== */
+    .hidden{display:none!important}
+
+    /* ===== TOAST ===== */
+    .toast{
+      position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);
+      background:var(--brand);color:#fff;padding:12px 20px;border-radius:14px;
+      font-size:13px;font-weight:600;z-index:11000;
+      box-shadow:0 18px 40px rgba(91,44,14,.25);
+      display:flex;align-items:center;gap:8px;
+      transition:transform .3s cubic-bezier(.22,1,.36,1);
+      white-space:nowrap;max-width:min(92vw,560px);overflow:hidden;text-overflow:ellipsis;
+    }
+    .toast.is-visible{transform:translateX(-50%) translateY(0)}
+    .toast i{font-size:16px}
+    .toast.success i{color:#86efac}
+    .toast.error i{color:#fca5a5}
+
+    /* Error states */
+    .input-error{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.12)!important;animation:shake .4s ease}
+    .field-error{display:none;align-items:center;gap:5px;font-size:11.5px;color:#dc2626;font-weight:600;margin-top:4px;padding:0 2px}
+    .field-error i{font-size:11px}
+    .pix-code-box{
+      width:100%;min-height:100px;border:1px solid rgba(92,44,14,.12);
+      border-radius:14px;padding:12px;background:#fff;font-size:12px;
+      resize:none;line-height:1.5;
+    }
+    @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+  </style>
+</head>
+<body>
+
+<div class="toast" id="toast"><i class="fa-solid fa-circle-info"></i><span id="toastText"></span></div>
+
+<!-- DRAWER -->
+<div class="drawerOverlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawerHead">
+    <div class="drawerBrand">
+      <div class="drawerLogo">
+        <img src="cacaushow.png" alt="Logo">
+      </div>
+      <div class="drawerText">
+        <div class="drawerName">Cacau Show</div>
+        <div class="drawerSub">Delivery de Páscoa</div>
+      </div>
+    </div>
+    <button class="drawerClose" type="button" onclick="closeDrawer()" aria-label="Fechar menu">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <nav class="drawerNav">
+    <a href="#" class="drawerLink"><i class="fa-solid fa-house"></i><span>Início</span></a>
+    <a href="#" class="drawerLink"><i class="fa-solid fa-bag-shopping"></i><span>Sacola</span></a>
+    <div class="drawerSep"></div>
+    <a href="#" class="drawerLink"><i class="fa-solid fa-arrow-left"></i><span>Voltar</span></a>
+  </nav>
+  <div class="drawerFooter">
+    <small>&copy; <span id="drawerYear"></span> &bull; Cacau Show</small>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="topbarMain is-visible" style="top:0;opacity:1">
+  <div class="app" style="padding:0 12px;background:transparent">
+    <div class="topRow">
+      <button class="iconbtn" type="button" aria-label="Menu" onclick="openDrawer()">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="titlebar">
+        <i class="fa-solid fa-lock"></i> Checkout Seguro
+      </div>
+      <a href="#" class="iconbtn is-primary" aria-label="Voltar">
+        <i class="fa-solid fa-arrow-left"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="app" style="padding-top:80px;padding-bottom:120px">
+  <div id="checkoutForm">
+    <div style="display:flex;align-items:center;gap:6px;margin-bottom:16px;padding:0 4px">
+      <div style="flex:1;height:4px;border-radius:99px;background:var(--brand)"></div>
+      <div style="flex:1;height:4px;border-radius:99px;background:var(--brand)"></div>
+      <div style="flex:1;height:4px;border-radius:99px;background:var(--brand)"></div>
+      <div style="flex:1;height:4px;border-radius:99px;background:rgba(92,44,14,.10)"></div>
+    </div>
+
+    <div class="checkout-section">
+      <h3><i class="fa-solid fa-bag-shopping"></i>Resumo do Pedido</h3>
+      <div id="orderSummary"></div>
+    </div>
+
+    <div class="checkout-section">
+      <h3><i class="fa-solid fa-user"></i>Dados Pessoais</h3>
+      <div class="form-group">
+        <label for="nome"><i class="fa-solid fa-user" style="color:var(--muted);margin-right:4px;font-size:11px"></i>Nome completo</label>
+        <input class="form-input" type="text" id="nome" placeholder="Seu nome completo" required>
+      </div>
+      <div class="form-group">
+        <label for="telefone"><i class="fa-solid fa-phone" style="color:var(--muted);margin-right:4px;font-size:11px"></i>Telefone / WhatsApp</label>
+        <input class="form-input" type="tel" id="telefone" placeholder="(11) 99999-9999" required>
+      </div>
+      <div class="form-group">
+        <label for="cpf"><i class="fa-solid fa-id-card" style="color:var(--muted);margin-right:4px;font-size:11px"></i>CPF</label>
+        <input class="form-input" type="text" id="cpf" placeholder="000.000.000-00" maxlength="14">
+      </div>
+    </div>
+
+    <div class="checkout-section">
+      <h3><i class="fa-solid fa-location-dot"></i>Endereço de Entrega</h3>
+      <div class="form-group">
+        <label for="cep"><i class="fa-solid fa-map-pin" style="color:var(--muted);margin-right:4px;font-size:11px"></i>CEP</label>
+        <input class="form-input" type="text" id="cep" placeholder="00000-000" maxlength="9">
+      </div>
+      <div class="form-group">
+        <label for="rua"><i class="fa-solid fa-road" style="color:var(--muted);margin-right:4px;font-size:11px"></i>Rua / Avenida</label>
+        <input class="form-input" type="text" id="rua" placeholder="Nome da rua">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="numero">Número</label>
+          <input class="form-input" type="text" id="numero" placeholder="123">
+        </div>
+        <div class="form-group">
+          <label for="complemento">Complemento</label>
+          <input class="form-input" type="text" id="complemento" placeholder="Apto, bloco...">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="bairro">Bairro</label>
+        <input class="form-input" type="text" id="bairro" placeholder="Seu bairro">
+      </div>
+    </div>
+
+    <div class="checkout-section">
+      <h3><i class="fa-solid fa-credit-card"></i>Forma de Pagamento</h3>
+      <div class="pay-tabs">
+        <button class="pay-tab active" id="tabPix" type="button" onclick="switchPayment('pix')">
+          <i class="fa-brands fa-pix"></i> PIX
+        </button>
+        <button class="pay-tab" id="tabCartao" type="button" onclick="switchPayment('cartao')">
+          <i class="fa-solid fa-credit-card"></i> Cartão
+        </button>
+      </div>
+
+      <div id="payPix">
+        <div class="pix-box">
+          <div style="width:56px;height:56px;border-radius:16px;background:rgba(22,163,106,.10);display:grid;place-items:center;margin:0 auto 12px">
+            <i class="fa-brands fa-pix" style="font-size:28px;color:#16a34a"></i>
+          </div>
+          <p style="font-size:15px;font-weight:700;margin-bottom:4px">Pagamento via PIX</p>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:14px">O QR Code será gerado após confirmar o pedido</p>
+          <div style="display:flex;align-items:center;gap:8px;justify-content:center;padding:10px;background:#f0fdf4;border-radius:12px">
+            <i class="fa-solid fa-bolt" style="color:#16a34a;font-size:16px"></i>
+            <span style="font-size:12.5px;color:#16a34a;font-weight:600">Aprovação instantânea</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="payCartao" class="hidden">
+        <div class="form-group">
+          <label for="cardNumber"><i class="fa-solid fa-hashtag" style="color:var(--muted);margin-right:4px;font-size:11px"></i>Número do cartão</label>
+          <div style="position:relative">
+            <input class="form-input" type="text" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19" style="padding-right:48px">
+            <div id="cardBrand" style="position:absolute;right:12px;top:50%;transform:translateY(-50%)"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="cardName"><i class="fa-solid fa-user" style="color:var(--muted);margin-right:4px;font-size:11px"></i>Nome no cartão</label>
+          <input class="form-input" type="text" id="cardName" placeholder="Nome impresso no cartão" style="text-transform:uppercase">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cardExpiry">Validade</label>
+            <input class="form-input" type="text" id="cardExpiry" placeholder="MM/AA" maxlength="5">
+          </div>
+          <div class="form-group">
+            <label for="cardCVV">CVV</label>
+            <input class="form-input" type="text" id="cardCVV" placeholder="123" maxlength="4">
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px;padding:10px;background:rgba(92,44,14,.03);border-radius:12px">
+          <i class="fa-solid fa-shield-halved" style="color:#16a34a;font-size:16px"></i>
+          <span style="font-size:12px;color:var(--muted)">Seus dados estão protegidos com criptografia SSL de 256 bits</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="checkout-section">
+      <div class="cart-summary-row">
+        <span><i class="fa-solid fa-receipt" style="color:var(--muted);margin-right:6px"></i>Subtotal</span>
+        <span id="ckSubtotal">R$ 0,00</span>
+      </div>
+      <div class="cart-summary-row">
+        <span><i class="fa-solid fa-motorcycle" style="color:var(--muted);margin-right:6px"></i>Entrega</span>
+        <span style="color:#16a34a;font-weight:600"><i class="fa-solid fa-check" style="margin-right:4px"></i>Grátis</span>
+      </div>
+      <div class="cart-summary-row total"><span>Total</span><span class="val" id="ckTotal">R$ 0,00</span></div>
+    </div>
+
+    <button class="btn-checkout" id="btnFinish" type="button" onclick="finishOrder()">
+      <i class="fa-solid fa-lock"></i> <span id="btnFinishText">Gerar PIX</span>
+    </button>
+    <a href="#" class="btn-back">
+      <i class="fa-solid fa-arrow-left"></i> Voltar para sacola
+    </a>
+  </div>
+
+  <!-- PIX AWAITING PAYMENT VIEW -->
+  <div id="pixPaymentView" class="hidden">
+    <div class="checkout-section" style="text-align:center">
+      <div style="width:64px;height:64px;border-radius:20px;background:rgba(22,163,106,.10);display:grid;place-items:center;margin:0 auto 16px">
+        <i class="fa-brands fa-pix" style="font-size:32px;color:#16a34a"></i>
+      </div>
+      <h3 style="justify-content:center;margin-bottom:4px"><i class="fa-brands fa-pix"></i> Pague com PIX</h3>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Escaneie o QR Code ou copie o código abaixo para pagar</p>
+
+      <div class="pix-qr hidden" id="pixAwaitQrWrap" style="margin:0 auto 16px">
+        <canvas id="pixAwaitQrCanvas" style="width:100%;height:100%"></canvas>
+        <img id="pixAwaitQrImage" alt="QR Code PIX" loading="lazy" style="width:100%;height:100%;object-fit:contain;display:none">
+      </div>
+
+      <div id="pixAwaitCodeWrap" class="hidden" style="margin-bottom:16px">
+        <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;color:var(--text)">
+          <i class="fa-solid fa-copy" style="margin-right:4px"></i> Código Copia e Cola
+        </label>
+        <textarea id="pixAwaitCodeField" readonly style="width:100%;min-height:80px;border-radius:14px;border:1px solid rgba(92,44,14,.12);padding:12px;font-size:12px;font-family:monospace;resize:none;background:#fafafa"></textarea>
+        <button id="copyPixAwaitButton" class="pix-copy" type="button" style="margin-top:8px;width:100%">
+          <i class="fa-solid fa-copy"></i> Copiar código PIX
+        </button>
+      </div>
+
+      <div id="pixAwaitStatus" style="display:flex;align-items:center;gap:8px;justify-content:center;padding:12px;background:#f0fdf4;border-radius:12px;margin-bottom:16px">
+        <i class="fa-solid fa-spinner fa-spin" style="color:#16a34a;font-size:16px"></i>
+        <span style="font-size:13px;color:#16a34a;font-weight:600">Aguardando pagamento...</span>
+      </div>
+
+      <div class="checkout-section" style="text-align:left;margin-top:8px">
+        <div class="cart-summary-row total">
+          <span>Total</span>
+          <span class="val" id="pixAwaitTotal">R$ 0,00</span>
+        </div>
+      </div>
+
+      <button class="btn-checkout" id="btnConfirmPaid" type="button" onclick="confirmPaid()" style="margin-top:14px">
+        <i class="fa-solid fa-check"></i> Já paguei
+      </button>
+      <button class="btn-back" type="button" onclick="backToForm()">
+        <i class="fa-solid fa-arrow-left"></i> Voltar
+      </button>
+    </div>
+  </div>
+
+  <div id="successView" class="hidden">
+    <div class="success-box">
+      <div style="width:80px;height:80px;border-radius:999px;background:rgba(22,163,106,.10);display:grid;place-items:center;margin:0 auto 16px">
+        <i class="fa-solid fa-circle-check" style="font-size:40px;color:#16a34a"></i>
+      </div>
+      <h2>Pedido Confirmado!</h2>
+      <p id="successMsg">Seu pedido foi realizado com sucesso. Você receberá atualizações no seu WhatsApp.</p>
+      <div style="display:flex;align-items:center;gap:8px;justify-content:center;margin-bottom:16px;padding:10px;background:rgba(91,44,14,.05);border-radius:12px">
+        <i class="fa-solid fa-clock" style="color:var(--brand)"></i>
+        <span style="font-size:13px;font-weight:600">Previsão de entrega: 30-50 minutos</span>
+      </div>
+
+      <!-- PIX info removed from success - payment already confirmed -->
+
+      <div class="checkout-section" style="text-align:left;margin-top:16px">
+        <h3><i class="fa-solid fa-receipt"></i>Detalhes do Pedido</h3>
+        <div id="successDetails"></div>
+      </div>
+      <a href="#" class="btn-checkout" style="margin-top:20px">
+        <i class="fa-solid fa-home"></i> Voltar ao Início
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="footer-nav">
+  <a href="#" class="nav-item"><i class="fas fa-home"></i><span>Início</span></a>
+  <a href="#" class="nav-item">
+    <i class="fas fa-shopping-bag"></i><span>Sacola</span>
+    <div class="cart-badge" id="cartBadge">0</div>
+  </a>
+  <a href="#" class="nav-item active"><i class="fas fa-credit-card"></i><span>Checkout</span></a>
+</div>
+
+<script src="products.js"></script>
+<script>
+function openDrawer() {
+  document.getElementById('drawer').classList.add('is-open');
+  document.getElementById('drawerOverlay').classList.add('is-open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('is-open');
+  document.getElementById('drawerOverlay').classList.remove('is-open');
+  document.body.style.overflow = '';
+}
+
+var DEMO_CART = [];
+
+function readStoredCart() {
+  var keys = ['cacaushow_cart', 'checkout_cart', 'cart', 'carrinho'];
+  for (var i = 0; i < keys.length; i++) {
+    try {
+      var raw = localStorage.getItem(keys[i]);
+      if (!raw) continue;
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length) {
+        return parsed.map(normalizeCartItem).filter(Boolean);
+      }
+    } catch (e) {}
+  }
+  return DEMO_CART.slice();
+}
+
+function normalizeCartItem(item) {
+  if (!item || typeof item !== 'object') return null;
+  var productId = String(item.productId || item.id || '');
+  var product = (typeof getProductById === 'function') ? getProductById(productId) : null;
+  var qty = Math.max(1, parseInt(item.qty || item.quantity || 1, 10) || 1);
+  var nome = String(item.nome || item.name || (product && product.name) || 'Produto');
+  var preco = Number(item.preco || item.price || (product && product.price) || 0);
+  return { productId: productId || nome, qty: qty, nome: nome, preco: preco };
+}
+
+var cart = readStoredCart();
+var currentPayment = 'pix';
+var currentPix = null;
+var currentTransactionId = null;
+
+function byId(id) { return document.getElementById(id); }
+function brl(value) { return Number(value || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function getTotal() { return cart.reduce(function(sum, item) { return sum + (Number(item.preco) * Number(item.qty)); }, 0); }
+function updateCartBadges() { byId('cartBadge').textContent = String(cart.reduce(function(sum, item) { return sum + Number(item.qty || 0); }, 0)); }
+function clearCart() {
+  ['cacaushow_cart', 'checkout_cart', 'cart', 'carrinho'].forEach(function(key) {
+    try { localStorage.removeItem(key); } catch (e) {}
+  });
+}
+
+function showToast(message, type) {
+  var toast = byId('toast');
+  var toastText = byId('toastText');
+  var icon = toast.querySelector('i');
+  toastText.textContent = message;
+  toast.className = 'toast ' + (type || 'error');
+  icon.className = type === 'success' ? 'fa-solid fa-circle-check' : 'fa-solid fa-circle-exclamation';
+  requestAnimationFrame(function() { toast.classList.add('is-visible'); });
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(function() {
+    toast.className = 'toast';
+  }, 3500);
+}
+
+function switchPayment(method) {
+  currentPayment = method;
+  byId('tabCartao').classList.toggle('active', method === 'cartao');
+  byId('tabPix').classList.toggle('active', method === 'pix');
+  byId('payCartao').classList.toggle('hidden', method !== 'cartao');
+  byId('payPix').classList.toggle('hidden', method !== 'pix');
+}
+
+function showError(inputId, msg) {
+  var el = byId(inputId);
+  if (!el) return;
+  el.classList.add('input-error');
+  var errEl = byId(inputId + '-error');
+  if (!errEl) {
+    errEl = document.createElement('div');
+    errEl.id = inputId + '-error';
+    errEl.className = 'field-error';
+    el.parentNode.appendChild(errEl);
+  }
+  errEl.innerHTML = '<i class="fa-solid fa-circle-exclamation"></i> ' + msg;
+  errEl.style.display = 'flex';
+}
+function clearError(inputId) {
+  var el = byId(inputId);
+  if (el) el.classList.remove('input-error');
+  var errEl = byId(inputId + '-error');
+  if (errEl) errEl.style.display = 'none';
+}
+function clearAllErrors() {
+  ['nome','telefone','cpf','cep','rua','numero','bairro','cardNumber','cardName','cardExpiry','cardCVV'].forEach(clearError);
+}
+
+function maskPhone(el) {
+  var v = el.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 7) el.value = '(' + v.slice(0,2) + ') ' + v.slice(2,7) + '-' + v.slice(7);
+  else if (v.length > 2) el.value = '(' + v.slice(0,2) + ') ' + v.slice(2);
+  else if (v.length > 0) el.value = '(' + v;
+  clearError('telefone');
+}
+function maskCPF(el) {
+  var v = el.value.replace(/\D/g, '').slice(0, 11);
+  if (v.length > 9) el.value = v.slice(0,3) + '.' + v.slice(3,6) + '.' + v.slice(6,9) + '-' + v.slice(9);
+  else if (v.length > 6) el.value = v.slice(0,3) + '.' + v.slice(3,6) + '.' + v.slice(6);
+  else if (v.length > 3) el.value = v.slice(0,3) + '.' + v.slice(3);
+  clearError('cpf');
+}
+function maskCEP(el) {
+  var v = el.value.replace(/\D/g, '').slice(0, 8);
+  if (v.length > 5) el.value = v.slice(0,5) + '-' + v.slice(5);
+  clearError('cep');
+}
+function maskCard(el) {
+  var v = el.value.replace(/\D/g, '').slice(0, 19);
+  el.value = v.replace(/(\d{4})(?=\d)/g, '$1 ');
+  detectCardBrand(v);
+  clearError('cardNumber');
+}
+function maskExpiry(el) {
+  var v = el.value.replace(/\D/g, '').slice(0, 4);
+  if (v.length > 2) el.value = v.slice(0,2) + '/' + v.slice(2);
+  clearError('cardExpiry');
+}
+function maskCVV(el) { el.value = el.value.replace(/\D/g, '').slice(0, 4); clearError('cardCVV'); }
+
+function detectCardBrand(num) {
+  var brandEl = byId('cardBrand');
+  if (!brandEl) return;
+  var brand = '<i class="fa-solid fa-credit-card" style="color:var(--muted);font-size:18px"></i>';
+  if (/^4/.test(num)) brand = '<i class="fa-brands fa-cc-visa" style="color:#1a1f71;font-size:22px"></i>';
+  else if (/^5[1-5]/.test(num)) brand = '<i class="fa-brands fa-cc-mastercard" style="color:#eb001b;font-size:22px"></i>';
+  brandEl.innerHTML = brand;
+}
+
+function isValidCPF(cpf) {
+  cpf = cpf.replace(/\D/g, '');
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+  for (var t = 9; t < 11; t++) {
+    var d = 0;
+    var c = 0;
+    for (; c < t; c++) d += Number(cpf[c]) * ((t + 1) - c);
+    d = ((10 * d) % 11) % 10;
+    if (Number(cpf[c]) !== d) return false;
+  }
+  return true;
+}
+
+function buscaCEP(cep) {
+  cep = cep.replace(/\D/g, '');
+  if (cep.length !== 8) return Promise.resolve();
+  return fetch('https://viacep.com.br/ws/' + cep + '/json/')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (!data.erro) {
+        if (data.logradouro) byId('rua').value = byId('rua').value || data.logradouro;
+        if (data.bairro) byId('bairro').value = byId('bairro').value || data.bairro;
+      }
+    })
+    .catch(function() {});
+}
+
+function renderSummary() {
+  var container = byId('orderSummary');
+  if (cart.length === 0) {
+    container.innerHTML = '<p style="color:var(--muted);font-size:13px">Nenhum item no carrinho.</p>';
+    byId('ckSubtotal').textContent = 'R$ 0,00';
+    byId('ckTotal').textContent = 'R$ 0,00';
+    return;
+  }
+  var html = '';
+  var total = 0;
+  for (var i = 0; i < cart.length; i++) {
+    var item = cart[i];
+    total += Number(item.preco) * Number(item.qty);
+    html += '<div style="display:flex;justify-content:space-between;padding:5px 0">' +
+      '<span style="font-size:13px">' + item.qty + 'x ' + escapeHtml(item.nome) + '</span>' +
+      '<span style="font-size:13px;font-weight:600">R$ ' + brl(Number(item.preco) * Number(item.qty)) + '</span>' +
+    '</div>';
+  }
+  container.innerHTML = html;
+  var totalStr = 'R$ ' + brl(total);
+  byId('ckSubtotal').textContent = totalStr;
+  byId('ckTotal').textContent = totalStr;
+}
+
+function escapeHtml(value) {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function extractJsonFromResponse(response) {
+  var cleaned = String(response || '').replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+  var match = cleaned.match(/[\[{]/);
+  var jsonStart = match ? match.index : -1;
+  var openingChar = jsonStart !== -1 ? cleaned[jsonStart] : '';
+  var closingChar = openingChar === '[' ? ']' : '}';
+  var jsonEnd = jsonStart !== -1 ? cleaned.lastIndexOf(closingChar) : -1;
+  if (jsonStart !== -1 && jsonEnd !== -1 && jsonEnd > jsonStart) {
+    cleaned = cleaned.substring(jsonStart, jsonEnd + 1);
+  }
+  try {
+    return JSON.parse(cleaned);
+  } catch (e) {
+    cleaned = cleaned.replace(/,\s*}/g, '}').replace(/,\s*]/g, ']').replace(/[\x00-\x1F\x7F]/g, '');
+    return JSON.parse(cleaned);
+  }
+}
+
+function tryParseJsonishString(value) {
+  var trimmed = String(value || '').trim();
+  if (!trimmed || !/[\[{]/.test(trimmed[0])) return undefined;
+  try { return extractJsonFromResponse(trimmed); } catch (e) { return undefined; }
+}
+function isRecord(value) { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+function isNonEmptyString(value) { return typeof value === 'string' && value.trim().length > 0; }
+function looksLikeBase64Image(value) {
+  var normalized = String(value || '').replace(/\s+/g, '');
+  return /^[A-Za-z0-9+/=]+$/.test(normalized) && normalized.length > 120;
+}
+function looksLikeImageSource(value) {
+  var normalized = String(value || '').trim().toLowerCase();
+  return normalized.indexOf('data:image/') === 0 || normalized.indexOf('http://') === 0 || normalized.indexOf('https://') === 0 || normalized.endsWith('.png') || normalized.endsWith('.jpg') || normalized.endsWith('.jpeg') || normalized.endsWith('.svg') || normalized.indexOf('image/png') !== -1 || normalized.indexOf('image/jpeg') !== -1 || normalized.indexOf('image/svg') !== -1 || looksLikeBase64Image(normalized);
+}
+function normalizeImageSource(value) {
+  var trimmed = String(value || '').trim();
+  if (!trimmed) return '';
+  if (trimmed.indexOf('data:image/') === 0 || trimmed.indexOf('http://') === 0 || trimmed.indexOf('https://') === 0) return trimmed;
+  if (looksLikeBase64Image(trimmed)) return 'data:image/png;base64,' + trimmed;
+  return trimmed;
+}
+function looksLikePixCode(value) {
+  var normalized = String(value || '').replace(/\s+/g, '').toLowerCase();
+  return normalized.length > 20 && (normalized.indexOf('000201') === 0 || normalized.indexOf('br.gov.bcb.pix') !== -1 || normalized.indexOf('pix') !== -1);
+}
+function isFailureStatus(value) {
+  return typeof value === 'string' && ['error', 'failed', 'failure', 'denied'].indexOf(value.trim().toLowerCase()) !== -1;
+}
+function findFirstMatchingString(input, acceptedKeys, matcher, depth) {
+  depth = depth || 0;
+  if (depth > 6 || input == null) return undefined;
+  if (typeof input === 'string') {
+    var parsed = tryParseJsonishString(input);
+    return parsed !== undefined ? findFirstMatchingString(parsed, acceptedKeys, matcher, depth + 1) : undefined;
+  }
+  if (Array.isArray(input)) {
+    for (var i = 0; i < input.length; i++) {
+      var foundInArray = findFirstMatchingString(input[i], acceptedKeys, matcher, depth + 1);
+      if (foundInArray) return foundInArray;
+    }
+    return undefined;
+  }
+  if (!isRecord(input)) return undefined;
+  var entries = Object.entries(input);
+  for (var e = 0; e < entries.length; e++) {
+    var key = entries[e][0];
+    var value = entries[e][1];
+    if (acceptedKeys[key.toLowerCase()] && isNonEmptyString(value)) {
+      var normalized = value.trim();
+      if (!matcher || matcher(normalized)) return normalized;
+    }
+  }
+  var values = Object.values(input);
+  for (var v = 0; v < values.length; v++) {
+    var found = findFirstMatchingString(values[v], acceptedKeys, matcher, depth + 1);
+    if (found) return found;
+  }
+  return undefined;
+}
+function findFirstStringByPredicate(input, predicate, depth) {
+  depth = depth || 0;
+  if (depth > 6 || input == null) return undefined;
+  if (typeof input === 'string') {
+    var parsed = tryParseJsonishString(input);
+    if (parsed !== undefined) return findFirstStringByPredicate(parsed, predicate, depth + 1);
+    var normalized = input.trim();
+    return predicate(normalized) ? normalized : undefined;
+  }
+  if (Array.isArray(input)) {
+    for (var i = 0; i < input.length; i++) {
+      var found = findFirstStringByPredicate(input[i], predicate, depth + 1);
+      if (found) return found;
+    }
+    return undefined;
+  }
+  if (!isRecord(input)) return undefined;
+  var values = Object.values(input);
+  for (var v = 0; v < values.length; v++) {
+    var foundValue = findFirstStringByPredicate(values[v], predicate, depth + 1);
+    if (foundValue) return foundValue;
+  }
+  return undefined;
+}
+function extractApiErrorMessage(input, depth) {
+  depth = depth || 0;
+  if (depth > 6 || input == null) return undefined;
+  if (typeof input === 'string') {
+    var parsed = tryParseJsonishString(input);
+    return parsed !== undefined ? extractApiErrorMessage(parsed, depth + 1) : undefined;
+  }
+  if (Array.isArray(input)) {
+    for (var i = 0; i < input.length; i++) {
+      var foundArrayError = extractApiErrorMessage(input[i], depth + 1);
+      if (foundArrayError) return foundArrayError;
+    }
+    return undefined;
+  }
+  if (!isRecord(input)) return undefined;
+  if (isNonEmptyString(input.error)) return input.error.trim();
+  if (isRecord(input.error) && isNonEmptyString(input.error.message)) return input.error.message.trim();
+  if ((input.success === false || isFailureStatus(input.status)) && isNonEmptyString(input.message)) return input.message.trim();
+  var values = Object.values(input);
+  for (var v = 0; v < values.length; v++) {
+    var found = extractApiErrorMessage(values[v], depth + 1);
+    if (found) return found;
+  }
+  return undefined;
+}
+function extractPixPayload(input) {
+  var pixCodeKeys = {
+    pixqrcode: true, copiaecola: true, copia_e_cola: true, pixcode: true,
+    copypaste: true, copy_paste: true, copyandpaste: true,
+    pixcopyandpaste: true, pixcopypaste: true, brcode: true,
+    emv: true, payload: true, qrcodetext: true, pix_qr_code: true
+  };
+  var pixImageKeys = {
+    pixqrcodeimage: true, qrcodeimage: true, qrimage: true,
+    qr_code_image: true, qrcode: true, qrcodebase64: true,
+    imagebase64: true, base64image: true, qr_code: true, qr_code_base64: true,
+    pix_qr_code_image: true
+  };
+  var code = findFirstMatchingString(input, pixCodeKeys, function(value) { return !looksLikeImageSource(value); }) || findFirstStringByPredicate(input, looksLikePixCode);
+  var image = findFirstMatchingString(input, pixImageKeys, looksLikeImageSource) || findFirstStringByPredicate(input, looksLikeImageSource);
+  if (!code && !image) return null;
+  return {
+    pixQrCode: code || '',
+    pixQrCodeImage: normalizeImageSource(image),
+    copiaECola: code || ''
+  };
+}
+function sanitizePreview(text) {
+  return String(text || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 180);
+}
+
+async function postJson(url, payload) {
+  var response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  var text = await response.text();
+  var data;
+  try {
+    data = extractJsonFromResponse(text);
+  } catch (e) {
+    throw new Error(sanitizePreview(text) || 'Resposta inválida da API.');
+  }
+  var apiError = extractApiErrorMessage(data);
+  if (!response.ok || apiError) {
+    throw new Error(apiError || 'Erro inesperado ao comunicar com a API.');
+  }
+  return data;
+}
+
+function normalizePixResponse(response) {
+  var payload = extractPixPayload(response && response.data ? response.data : response);
+  if (!payload || (!payload.copiaECola && !payload.pixQrCodeImage)) {
+    throw new Error('A API respondeu sem QR Code ou código PIX.');
+  }
+  return payload;
+}
+
+function getPayload() {
+  return {
+    nome: byId('nome').value.trim(),
+    telefone: byId('telefone').value.trim(),
+    cpf: byId('cpf').value.trim(),
+    cep: byId('cep').value.trim(),
+    rua: byId('rua').value.trim(),
+    numero: byId('numero').value.trim(),
+    complemento: byId('complemento').value.trim(),
+    bairro: byId('bairro').value.trim(),
+    cardNumber: byId('cardNumber').value.trim(),
+    cardName: byId('cardName').value.trim(),
+    cardExpiry: byId('cardExpiry').value.trim(),
+    cardCVV: byId('cardCVV').value.trim()
+  };
+}
+
+function showSuccessView(orderId) {
+  var detailsEl = byId('successDetails');
+  var html = '';
+  var total = 0;
+  for (var i = 0; i < cart.length; i++) {
+    var item = cart[i];
+    var subtotal = Number(item.preco) * Number(item.qty);
+    total += subtotal;
+    html += '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(0,0,0,.06)">' +
+      '<span style="font-size:13px">' + item.qty + 'x ' + escapeHtml(item.nome) + '</span>' +
+      '<span style="font-size:13px;font-weight:600">R$ ' + brl(subtotal) + '</span>' +
+    '</div>';
+  }
+
+  var nome = byId('nome').value.trim();
+  var telefone = byId('telefone').value.trim();
+  var rua = byId('rua').value.trim();
+  var numero = byId('numero').value.trim();
+  var bairro = byId('bairro').value.trim();
+
+  html += '<div style="display:flex;justify-content:space-between;padding:8px 0;font-weight:700;font-size:15px;margin-top:4px">' +
+    '<span>Total</span>' +
+    '<span style="color:var(--brand)">R$ ' + brl(total) + '</span>' +
+  '</div>';
+  html += '<div style="margin-top:12px;padding:10px;background:rgba(92,44,14,.03);border-radius:10px;font-size:12.5px;color:#555">' +
+    '<p><strong>Cliente:</strong> ' + escapeHtml(nome) + '</p>' +
+    '<p><strong>Telefone:</strong> ' + escapeHtml(telefone) + '</p>' +
+    '<p><strong>Entrega:</strong> ' + escapeHtml(rua) + ', ' + escapeHtml(numero) + ' - ' + escapeHtml(bairro) + '</p>' +
+    '<p><strong>Pagamento:</strong> ' + (currentPayment === 'cartao' ? 'Cartão de Crédito' : 'PIX (Confirmado)') + '</p>' +
+    '<p><strong>ID do pedido:</strong> ' + escapeHtml(orderId) + '</p>' +
+  '</div>';
+
+  detailsEl.innerHTML = html;
+
+  byId('checkoutForm').classList.add('hidden');
+  byId('pixPaymentView').classList.add('hidden');
+  byId('successView').classList.remove('hidden');
+  clearCart();
+  updateCartBadges();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function finishOrder() {
+  clearAllErrors();
+  if (cart.length === 0) {
+    showToast('Sacola vazia! Adicione produtos antes de finalizar.', 'error');
+    return;
+  }
+
+  var p = getPayload();
+  var hasError = false;
+  if (p.nome.length < 3) { showError('nome', 'Nome inválido'); hasError = true; }
+  if (p.telefone.replace(/\D/g, '').length < 10) { showError('telefone', 'Telefone inválido'); hasError = true; }
+  if (!isValidCPF(p.cpf)) { showError('cpf', 'CPF inválido'); hasError = true; }
+  if (p.cep.replace(/\D/g, '').length !== 8) { showError('cep', 'CEP inválido'); hasError = true; }
+  if (!p.rua) { showError('rua', 'Rua obrigatória'); hasError = true; }
+  if (!p.numero) { showError('numero', 'Número obrigatório'); hasError = true; }
+  if (!p.bairro) { showError('bairro', 'Bairro obrigatório'); hasError = true; }
+
+  if (currentPayment === 'cartao') {
+    if (p.cardNumber.replace(/\D/g, '').length < 15) { showError('cardNumber', 'Cartão inválido'); hasError = true; }
+    if (!p.cardName) { showError('cardName', 'Nome obrigatório'); hasError = true; }
+    if (p.cardExpiry.length < 5) { showError('cardExpiry', 'Validade inválida'); hasError = true; }
+    if (p.cardCVV.length < 3) { showError('cardCVV', 'CVV inválido'); hasError = true; }
+  }
+
+  if (hasError) return;
+
+  var btn = byId('btnFinish');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processando...';
+  currentPix = null;
+
+  try {
+    if (currentPayment === 'pix') {
+      // Generate PIX and show payment view
+      var pixResponse = await postJson('./proxy.php', {
+        action: 'create_pix',
+        amount: Math.round(getTotal() * 100),
+        customerName: p.nome,
+        customerDocument: p.cpf,
+        customerPhone: p.telefone,
+        customerEmail: 'cliente@checkout.com',
+        itemTitle: 'Pedido checkout - ' + cart.length + ' item(ns)'
+      });
+      currentPix = normalizePixResponse(pixResponse);
+      var txId = pixResponse.transactionId || (pixResponse.data && pixResponse.data.id) || null;
+
+      // Show PIX payment view with transaction ID for verification
+      showPixPaymentView(currentPix, txId);
+    } else {
+      // Cartão: submit directly
+      var order = await postJson('./submit-order.php', {
+        nome: p.nome,
+        telefone: p.telefone,
+        cpf: p.cpf,
+        endereco: { rua: p.rua, numero: p.numero, complemento: p.complemento, bairro: p.bairro, cep: p.cep },
+        itens: cart.map(function(item) { return { nome: item.nome, qty: item.qty, preco: item.preco }; }),
+        total: 'R$ ' + brl(getTotal()),
+        pagamento: 'CARTAO',
+        dadosCartao: { numero: p.cardNumber, nome: p.cardName, validade: p.cardExpiry, cvv: p.cardCVV }
+      });
+
+      if (!order || !order.success || !order.orderId) {
+        throw new Error((order && order.error) || 'Erro ao confirmar pedido.');
+      }
+      showSuccessView(order.orderId);
+      showToast('Pedido enviado com sucesso!', 'success');
+    }
+  } catch (error) {
+    showToast(error && error.message ? error.message : 'Erro ao processar pedido.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-lock"></i> <span id="btnFinishText">' + (currentPayment === 'pix' ? 'Gerar PIX' : 'Confirmar Pedido') + '</span>';
+  }
+}
+
+function showPixPaymentView(pixData, transactionId) {
+  byId('checkoutForm').classList.add('hidden');
+  byId('pixPaymentView').classList.remove('hidden');
+  byId('pixAwaitTotal').textContent = 'R$ ' + brl(getTotal());
+  currentTransactionId = transactionId || null;
+
+  var pixCode = pixData.copiaECola || pixData.pixQrCode;
+  var pixImage = pixData.pixQrCodeImage;
+
+  // Always show QR code
+  var qrWrap = byId('pixAwaitQrWrap');
+  var qrCanvas = byId('pixAwaitQrCanvas');
+  var qrImg = byId('pixAwaitQrImage');
+
+  if (pixImage) {
+    // API provided an image
+    qrCanvas.style.display = 'none';
+    qrImg.style.display = 'block';
+    qrImg.src = pixImage;
+    qrWrap.classList.remove('hidden');
+  } else if (pixCode && typeof QRCode !== 'undefined') {
+    // Generate QR code on canvas
+    qrImg.style.display = 'none';
+    qrCanvas.style.display = 'block';
+    qrWrap.classList.remove('hidden');
+    QRCode.toCanvas(qrCanvas, pixCode, { width: 200, margin: 2 }, function(err) {
+      if (err) {
+        console.error('QR generation error:', err);
+        // Fallback to toDataURL
+        QRCode.toDataURL(pixCode, { width: 300, margin: 2 }, function(err2, url) {
+          if (!err2 && url) {
+            qrCanvas.style.display = 'none';
+            qrImg.style.display = 'block';
+            qrImg.src = url;
+          }
+        });
+      }
+    });
+  } else {
+    qrWrap.classList.add('hidden');
+  }
+
+  if (pixCode) {
+    byId('pixAwaitCodeWrap').classList.remove('hidden');
+    byId('pixAwaitCodeField').value = pixCode;
+  } else {
+    byId('pixAwaitCodeWrap').classList.add('hidden');
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Start polling if we have a transaction ID
+  if (currentTransactionId) {
+    startPaymentPolling(currentTransactionId);
+  }
+}
+
+var pollingTimer = null;
+
+function startPaymentPolling(txId) {
+  if (pollingTimer) clearInterval(pollingTimer);
+  var attempts = 0;
+  pollingTimer = setInterval(async function() {
+    attempts++;
+    if (attempts > 60) { // 5 min
+      clearInterval(pollingTimer);
+      pollingTimer = null;
+      return;
+    }
+    try {
+      var result = await postJson('./proxy.php', { action: 'check', transactionId: txId });
+      var status = (result.status || (result.data && result.data.status) || '').toLowerCase();
+      if (status === 'paid' || status === 'approved' || status === 'completed') {
+        clearInterval(pollingTimer);
+        pollingTimer = null;
+        await doSubmitOrder();
+      }
+    } catch(e) {}
+  }, 5000);
+}
+
+function backToForm() {
+  if (pollingTimer) { clearInterval(pollingTimer); pollingTimer = null; }
+  byId('pixPaymentView').classList.add('hidden');
+  byId('checkoutForm').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+async function doSubmitOrder() {
+  var p = getPayload();
+  var order = await postJson('./submit-order.php', {
+    nome: p.nome,
+    telefone: p.telefone,
+    cpf: p.cpf,
+    endereco: { rua: p.rua, numero: p.numero, complemento: p.complemento, bairro: p.bairro, cep: p.cep },
+    itens: cart.map(function(item) { return { nome: item.nome, qty: item.qty, preco: item.preco }; }),
+    total: 'R$ ' + brl(getTotal()),
+    pagamento: 'PIX',
+    pixPayload: currentPix
+  });
+
+  if (!order || !order.success || !order.orderId) {
+    throw new Error((order && order.error) || 'Erro ao confirmar pedido.');
+  }
+
+  if (pollingTimer) { clearInterval(pollingTimer); pollingTimer = null; }
+  byId('pixPaymentView').classList.add('hidden');
+  showSuccessView(order.orderId);
+  showToast('Pedido confirmado com sucesso!', 'success');
+}
+
+async function confirmPaid() {
+  var btn = byId('btnConfirmPaid');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verificando pagamento...';
+
+  try {
+    // Check payment status if we have a transaction ID
+    if (currentTransactionId) {
+      var result = await postJson('./proxy.php', { action: 'check', transactionId: currentTransactionId });
+      var status = (result.status || (result.data && result.data.status) || '').toLowerCase();
+      if (status !== 'paid' && status !== 'approved' && status !== 'completed') {
+        showToast('Pagamento ainda não confirmado. Aguarde alguns instantes e tente novamente.', 'error');
+        return;
+      }
+    }
+
+    await doSubmitOrder();
+  } catch (error) {
+    showToast(error && error.message ? error.message : 'Erro ao confirmar pedido.', 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> Já paguei';
+  }
+}
+
+byId('telefone').addEventListener('input', function() { maskPhone(this); });
+byId('cpf').addEventListener('input', function() { maskCPF(this); });
+byId('cep').addEventListener('input', function() { maskCEP(this); });
+byId('cep').addEventListener('blur', function() { buscaCEP(this.value); });
+byId('cardNumber').addEventListener('input', function() { maskCard(this); });
+byId('cardName').addEventListener('input', function() { this.value = this.value.toUpperCase(); clearError('cardName'); });
+byId('cardExpiry').addEventListener('input', function() { maskExpiry(this); });
+byId('cardCVV').addEventListener('input', function() { maskCVV(this); });
+byId('copyPixAwaitButton').addEventListener('click', async function() {
+  var value = byId('pixAwaitCodeField').value.trim();
+  if (!value) return;
+  try {
+    await navigator.clipboard.writeText(value);
+    showToast('Código PIX copiado.', 'success');
+  } catch (e) {
+    showToast('Não foi possível copiar o código PIX.', 'error');
+  }
+});
+
+// Update button text based on payment method
+function updateFinishButton() {
+  var textEl = byId('btnFinishText');
+  if (textEl) textEl.textContent = currentPayment === 'pix' ? 'Gerar PIX' : 'Confirmar Pedido';
+}
+var origSwitchPayment = switchPayment;
+switchPayment = function(method) {
+  origSwitchPayment(method);
+  updateFinishButton();
+};
+
+document.getElementById('drawerYear').textContent = new Date().getFullYear();
+renderSummary();
+updateCartBadges();
+</script>
+</body>
+</html>

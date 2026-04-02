@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Cacau Show - Delivery de Pascoa</title>
+  <meta name="description" content="Ovos de Pascoa Cacau Show com entrega rapida. Confira nosso catalogo e faca seu pedido!">
+  <meta name="theme-color" content="#5B2C0E">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    .hscroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .hscroll::-webkit-scrollbar { display: none; }
+    .hscroll > .hcard {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      min-width: 160px;
+      max-width: 200px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOCATION POPUP -->
+<div class="loc-overlay" id="locOverlay">
+  <div class="loc-sheet">
+    <div class="loc-handle"></div>
+    <div class="loc-icon">
+      <i class="fa-solid fa-location-crosshairs"></i>
+    </div>
+    <div class="loc-title">Encontramos uma loja perto de voce!</div>
+    <div class="loc-sub">Detectamos sua localizacao e a loja Cacau Show mais proxima esta pertinho. Aproveite para fazer seu pedido de Pascoa!</div>
+    <div class="loc-card">
+      <div class="loc-card-icon">
+        <i class="fa-solid fa-store"></i>
+      </div>
+      <div class="loc-card-info">
+        <div class="loc-card-name">
+          <span class="loc-pulse"></span>
+          Cacau Show - Pascoa
+        </div>
+        <div class="loc-card-dist">A <strong>2,3 km</strong> de voce</div>
+        <div class="loc-card-time">
+          <i class="fa-solid fa-motorcycle"></i>
+          Entrega em 30-50 min &bull; Gratis
+        </div>
+      </div>
+    </div>
+    <button class="loc-btn" onclick="closeLocationPopup()">
+      <i class="fa-solid fa-egg"></i>
+      Ver Ovos de Pascoa
+    </button>
+    <button class="loc-btn-ghost" onclick="closeLocationPopup()">
+      <i class="fa-solid fa-xmark"></i>
+      Fechar
+    </button>
+  </div>
+</div>
+
+<!-- DRAWER OVERLAY -->
+<div class="drawerOverlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+
+<!-- DRAWER -->
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawerHead">
+    <div class="drawerBrand">
+      <div class="drawerLogo">
+        <img src="cacaushow.png" alt="Logo Cacau Show">
+      </div>
+      <div class="drawerText">
+        <div class="drawerName">Cacau Show</div>
+        <div class="drawerSub">Delivery de Pascoa</div>
+      </div>
+    </div>
+    <button class="drawerClose" type="button" onclick="closeDrawer()" aria-label="Fechar menu">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <nav class="drawerNav">
+    <a href="index.html" class="drawerLink"><i class="fa-solid fa-house"></i><span>Inicio</span></a>
+    <a href="carrinho.html" class="drawerLink"><i class="fa-solid fa-bag-shopping"></i><span>Sacola</span></a>
+    <a href="#" class="drawerLink"><i class="fa-solid fa-headset"></i><span>Suporte</span></a>
+    <a href="#" class="drawerLink"><i class="fa-solid fa-shield"></i><span>Politica de Privacidade</span></a>
+    <a href="#" class="drawerLink"><i class="fa-solid fa-file-lines"></i><span>Termos de Uso</span></a>
+    <div class="drawerSep"></div>
+    <a href="#" class="drawerLink"><i class="fa-solid fa-user"></i><span>Minha conta</span></a>
+  </nav>
+  <div class="drawerFooter">
+    <small>&copy; <span id="drawerYear"></span> &bull; Cacau Show</small>
+  </div>
+</aside>
+
+<!-- TOPBAR -->
+<div class="topbarMain" id="topbar">
+  <div class="app" style="padding:0 12px;background:transparent">
+    <div class="topRow">
+      <button class="iconbtn" type="button" aria-label="Menu" onclick="openDrawer()">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="titlebar">
+        <i class="fa-solid fa-egg"></i> Pascoa Cacau Show
+      </div>
+      <a href="carrinho.html" class="iconbtn is-primary" aria-label="Carrinho">
+        <i class="fa-solid fa-bag-shopping"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast success" id="toast">
+  <i class="fa-solid fa-circle-check"></i>
+  <span id="toastMsg"></span>
+</div>
+
+<div class="app pb-120">
+  <div style="padding:10px 0 12px">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero__content">
+        <img class="hero__logo" src="cacaushow.png" alt="Cacau Show">
+        <div class="hero__title">Pascoa Cacau Show</div>
+        <div class="hero__subtitle">Ovos, bombons e muito chocolate com entrega rapida</div>
+      </div>
+      <div class="hero__fade"></div>
+      <div class="openBadge">ABERTO AGORA</div>
+    </div>
+
+    <!-- STORE CARD -->
+    <div class="store">
+      <div class="store-top">
+        <div class="store-logo">
+          <img src="cacaushow.png" alt="Logo">
+        </div>
+        <div class="flex-grow-1" style="min-width:0">
+          <h1 class="store-name">
+            Cacau Show
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" fill="#2196F3"></circle>
+              <path d="M16.8 8.8L10.8 14.8L7.2 11.2" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </h1>
+          <div class="rating-badge">
+            <span class="star">&#9733;</span>
+            <span class="score">4,9</span>
+            <span class="count">(2.847 avaliacoes)</span>
+          </div>
+          <div class="store-meta">
+            <span class="pill"><i class="fa-solid fa-location-dot"></i> 2,3km</span>
+            <span class="pill green"><i class="fa-solid fa-motorcycle"></i> 30-50 min &bull; Gratis</span>
+            <span class="pill gold"><i class="fa-solid fa-egg"></i> Pascoa 2026</span>
+          </div>
+        </div>
+      </div>
+      <div class="search">
+        <div class="searchbox">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input id="searchInput" placeholder="Buscar ovos, chocolates..." oninput="filterProducts()">
+        </div>
+        <button class="filter" type="button" title="Filtros"><i class="fa-solid fa-sliders"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CATEGORY NAV -->
+  <div class="cat-nav" id="catNav">
+    <button class="cat-chip active" data-cat="todos" onclick="filterByCategory('todos')">
+      <i class="fa-solid fa-fire"></i> Todos
+    </button>
+    <button class="cat-chip" data-cat="lacreme" onclick="filterByCategory('lacreme')">
+      <i class="fa-solid fa-star"></i> laCreme
+    </button>
+    <button class="cat-chip" data-cat="dreams" onclick="filterByCategory('dreams')">
+      <i class="fa-solid fa-cloud"></i> Dreams
+    </button>
+    <button class="cat-chip" data-cat="tradicional" onclick="filterByCategory('tradicional')">
+      <i class="fa-solid fa-egg"></i> Tradicional
+    </button>
+    <button class="cat-chip" data-cat="chocolates" onclick="filterByCategory('chocolates')">
+      <i class="fa-solid fa-cookie-bite"></i> Chocolates
+    </button>
+    <button class="cat-chip" data-cat="bolos" onclick="filterByCategory('bolos')">
+      <i class="fa-solid fa-cake-candles"></i> Bolos
+    </button>
+    <button class="cat-chip" data-cat="colher" onclick="filterByCategory('colher')">
+      <i class="fa-solid fa-spoon"></i> De Colher
+    </button>
+    <button class="cat-chip" data-cat="kids" onclick="filterByCategory('kids')">
+      <i class="fa-solid fa-child"></i> Kids
+    </button>
+    <button class="cat-chip" data-cat="featured" onclick="filterByCategory('featured')">
+      <i class="fa-solid fa-heart"></i> Destaques
+    </button>
+  </div>
+
+  <!-- DESTAQUES -->
+  <div class="section" id="container-destaque">
+    <div class="sectionTitle">
+      <h2><i class="fa-solid fa-fire" style="color:var(--accent);margin-right:4px;font-size:13px"></i> DESTAQUES</h2>
+      <a class="seeall" href="#" onclick="filterByCategory('featured');return false;">Ver tudo</a>
+    </div>
+    <div class="hscroll" id="destaquesScroll"></div>
+  </div>
+
+  <!-- AREA KIDS -->
+  <div class="section" id="container-kids">
+    <div class="sectionTitle">
+      <h2><i class="fa-solid fa-child" style="color:var(--accent);margin-right:4px;font-size:13px"></i> AREA KIDS</h2>
+      <a class="seeall" href="#" onclick="filterByCategory('kids');return false;">Ver tudo</a>
+    </div>
+    <div class="hscroll" id="kidsScroll"></div>
+  </div>
+
+  <!-- TODOS OS PRODUTOS -->
+  <div class="section" id="sec-pratos">
+    <div class="sectionTitle">
+      <h2><i class="fa-solid fa-egg" style="color:var(--accent);margin-right:4px;font-size:13px"></i> OVOS DE PASCOA</h2>
+      <a class="seeall" href="#" onclick="filterByCategory('todos');return false;">Ver mais</a>
+    </div>
+    <div class="plist" id="productList"></div>
+  </div>
+
+  <!-- AVALIACOES -->
+  <section class="app-reviews">
+    <div class="app-reviews__header">
+      <div>
+        <h2 class="title"><i class="fa-solid fa-star"></i> Avaliacoes</h2>
+        <span class="app-reviews__count">4,9 &bull; 2.847 avaliacoes</span>
+      </div>
+      <span class="app-reviews__badge">Excelente</span>
+    </div>
+    <div class="app-reviews__summary">
+      <div class="stars">
+        <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+      </div>
+      <span>Mais de 5.000 pedidos entregues</span>
+    </div>
+    <div id="reviewsList">
+      <div class="review-item"><div class="avatar">A</div><div class="content"><div class="top"><strong>Amanda S.</strong><span>Ha 8 min</span></div><div class="stars small">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>Ovo laCreme maravilhoso! Chocolate muito cremoso e embalagem perfeita.</p></div></div>
+      <div class="review-item"><div class="avatar">R</div><div class="content"><div class="top"><strong>Rafael M.</strong><span>Ha 22 min</span></div><div class="stars small">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>Entrega super rapida e os ovos chegaram em perfeito estado. Recomendo!</p></div></div>
+      <div class="review-item"><div class="avatar">B</div><div class="content"><div class="top"><strong>Bruna L.</strong><span>Ha 35 min</span></div><div class="stars small">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>O Dreams Dubai Pistache e sensacional! Melhor ovo que ja comi.</p></div></div>
+      <div class="review-item"><div class="avatar">P</div><div class="content"><div class="top"><strong>Pedro H.</strong><span>Ha 50 min</span></div><div class="stars small">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>Qualidade Cacau Show e sempre garantida. Chocolate premium de verdade.</p></div></div>
+      <div class="review-item"><div class="avatar">J</div><div class="content"><div class="top"><strong>Julia R.</strong><span>Ha 1 hora</span></div><div class="stars small">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>Comprei para toda familia e todos amaram. Precos otimos pelo delivery!</p></div></div>
+      <div class="review-item" style="display:none"><div class="avatar">M</div><div class="content"><div class="top"><strong>Mateus C.</strong><span>Ha 2 horas</span></div><div class="stars small">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>Ovo de colher do Chef e divino. Vou pedir mais para presentear.</p></div></div>
+      <div class="review-item" style="display:none"><div class="avatar">F</div><div class="content"><div class="top"><strong>Fernanda G.</strong><span>Ha 3 horas</span></div><div class="stars small">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p>Melhor delivery de Pascoa! Tudo perfeito do pedido ate a entrega.</p></div></div>
+    </div>
+    <button class="btn-more" id="btnMoreReviews">Ver mais avaliacoes</button>
+  </section>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <nav class="footer-links">
+    <a href="index.html">Inicio</a>
+    <a href="#">Contato</a>
+    <a href="#">Politica de Privacidade</a>
+    <a href="#">Termos de Uso</a>
+  </nav>
+  <div class="footer-trust">
+    <span class="trust-item"><i class="fa-solid fa-shield"></i> Compra segura</span>
+    <span class="trust-item"><i class="fa-solid fa-bolt"></i> PIX instantaneo</span>
+    <span class="trust-item"><i class="fa-solid fa-lock"></i> Dados protegidos</span>
+  </div>
+  <p class="footer-copy">&copy; 2026 &bull; <b>Cacau Show</b>. Todos os direitos reservados.</p>
+</footer>
+
+<!-- FOOTER NAV -->
+<div class="footer-nav">
+  <a href="index.html" class="nav-item active"><i class="fas fa-home"></i><span>Inicio</span></a>
+  <a href="carrinho.html" class="nav-item">
+    <i class="fas fa-shopping-bag"></i><span>Sacola</span>
+    <div class="cart-badge" id="cartBadge">0</div>
+  </a>
+  <a href="checkout.html" class="nav-item"><i class="fas fa-credit-card"></i><span>Checkout</span></a>
+</div>
+
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
